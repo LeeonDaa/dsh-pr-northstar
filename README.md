@@ -15,6 +15,8 @@ The second question is the difference. Existing bots have code graphs and lint i
 
 ## Features
 
+Inline review threads and suggestion blocks are now supported in v0.1.
+
 - **Two-pass, evidence-bound review.** A code pass and a repository-direction pass; unsupported findings and uncited direction signals are discarded deterministically.
 - **One sticky comment.** A hidden marker lets the next review update the same comment. No per-push comment stream.
 - **Delta-aware memory.** Reviewed head SHAs, prior findings, comment ids, and the trajectory brief live in a small inspectable JSON file.
