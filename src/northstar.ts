@@ -247,6 +247,14 @@ export class Northstar {
           'ALREADY_REVIEWED',
         )
       }
+      if (options.trigger !== 'manual' && this.#state !== undefined) {
+        if (!this.#state.consumeBudget(baseRepository.id, effective.autoReview.perDayLimit)) {
+          throw new NorthstarError(
+            `daily auto-review budget (${effective.autoReview.perDayLimit}) exhausted for ${baseRepository.id}`,
+            'BUDGET_EXHAUSTED',
+          )
+        }
+      }
       const cachedBrief = effective.features.memory ? this.#state?.repository(baseRepository.id).brief : undefined
       const dossier = await collectDossier(
         provider,
@@ -453,10 +461,9 @@ export class Northstar {
             this.#logger?.debug(`[pr-northstar] ${repository.id}#${pull.number}: per-PR review limit reached`)
             continue
           }
-          if (!this.#state.consumeBudget(repository.id, effective.autoReview.perDayLimit)) {
-            this.#state.setLastError(repository.id, `daily auto-review budget (${effective.autoReview.perDayLimit}) exhausted`)
-            this.#logger?.warn(`[pr-northstar] ${repository.id}: daily auto-review budget exhausted`)
-            break
+          if (this.#inFlight.has(`${repository.id}#${pull.number}`)) {
+            summary.skipped += 1
+            continue
           }
           const trigger: ReviewTrigger = prior?.reviewedAt === undefined ? 'auto-open' : 'auto-update'
           const post = effective.autoReview.comment && !effective.autoReview.dryRun
@@ -483,8 +490,14 @@ export class Northstar {
             })
           } catch (error) {
             if (signal.aborted) throw error
-            consecutiveErrors += 1
             const message = error instanceof Error ? error.message : String(error)
+            if (error instanceof NorthstarError && error.code === 'BUDGET_EXHAUSTED') {
+              summary.errors.push({ repository: repository.id, message })
+              this.#state.setLastError(repository.id, message)
+              this.#logger?.warn(`[pr-northstar] ${repository.id}: ${message}`)
+              break
+            }
+            consecutiveErrors += 1
             summary.errors.push({ repository: `${repository.id}#${pull.number}`, message })
             this.#state.setLastError(repository.id, message)
             this.#logger?.warn(`[pr-northstar] ${repository.id}#${pull.number}: review failed: ${message}`)
