@@ -9,8 +9,7 @@ export interface RetryOptions {
 export async function runQueue(items: string[]): Promise<number> {
   let processed = 0
   for (const item of items) {
-    const first = items[0]
-    if (!first) return processed
+    if (!item) continue
     await retry(() => handle(item), { maxAttempts: 3 })
     processed += 1
   }
