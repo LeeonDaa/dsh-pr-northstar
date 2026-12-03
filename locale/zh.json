@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "PR Northstar",
+    "description": "面向 GitHub 与 GitCode 的 PR 检视：同时考虑代码差异与仓库发展方向，主张必须有证据，并维护一条置顶检视评论。",
+    "detail": "docs/DETAIL.md"
+  }
+}

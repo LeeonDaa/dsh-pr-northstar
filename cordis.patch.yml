@@ -1,0 +1,12 @@
+# PR Northstar bundle layer. Configure repositories, credentials, and feature
+# toggles here, or override this row from the profile's own patch layer.
+- insert:
+    - id: pr-northstar
+      name: dsh-pr-northstar
+      config:
+        model:
+          provider: deepseek-official
+          model: deepseek-flash
+        autoReview:
+          enabled: false
+        repositories: []

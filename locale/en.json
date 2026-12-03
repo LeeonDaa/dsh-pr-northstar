@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "PR Northstar",
+    "description": "Reviews GitHub and GitCode pull requests against both the diff and the repository's trajectory, with evidence-bound findings and one sticky comment.",
+    "detail": "docs/DETAIL.md"
+  }
+}
