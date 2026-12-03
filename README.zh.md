@@ -25,6 +25,10 @@ PR Northstar 是一个 DeepSeek Harness 插件，用来检视 GitHub 与 GitCode
 - **GitHub 与 GitCode。** 同一套 Provider 接口，两个适配各自真实的 API 差异（GitCode 的 GitLab 风格 v5 API、header 分页、仅 approve、命名空间编码）。
 - **仓库策略文件。** `.github/pr-northstar.json` 允许维护者收紧检视策略、忽略路径或跳过标签；它从默认分支读取，因此 PR 无法修改用来审查自己的策略。
 
+## 在线演示
+
+[PR #1](https://github.com/LeeonDaa/dsh-pr-northstar/pull/1) 是一个故意带有缺陷的演示 PR。PR Northstar 自动检视了它，发布了一条评论，并在后续提交修复其中一个问题后更新了同一条评论。那条评论是本次发布的真实输出，不是模拟图。
+
 ## 安装
 
 PR Northstar 是一个 DSH bundle。在本地 checkout 中：
@@ -120,6 +124,12 @@ Token 需要有读取仓库和写入 Issue 评论的权限。GitHub 使用具备
 
 该文件只能收紧设置：降低问题数量、提高置信度或严重级别门槛、关闭某个功能、增加忽略路径、增加跳过标签。它不能添加凭据、开启自动检视、关闭 dry run 或绕过插件配置。策略文件非法时检视会明确失败，而不是静默回退。
 
+## 设计源流
+
+PR Northstar 借鉴了已有检视系统中真正有用的部分：Qodo PR-Agent 的预算化持久检视、CodeRabbit 的增量与分类输出、Graphite 的“问题 / 影响 / 修复”结构，以及 reviewdog 只检视变更行的坚持。它补上这些工具普遍缺失的“仓库方向”平面，并要求关于该平面的每个判断都引用来源。
+
+对比、刻意没有照搬的部分，以及背后的提示注入教训，见 [docs/PRIOR_ART.md](docs/PRIOR_ART.md)。
+
 ## 一次检视是如何生成的
 
 ```text
@@ -213,7 +223,7 @@ GitCode 不是 GitHub 兼容 API。适配器遵循 v5 API：
 - Review 只有 approve，没有 request-changes 事件；PR Northstar 从不 approve，所有关注点只写在评论里。
 - 仓库元数据接口即使对公开仓库也要求 token。
 
-适配器有基于官方响应结构的单元测试。首个版本在 GitHub 上做过真实联调；GitCode 的线上写行为（评论创建/更新权限、`position` 语义）在拿到 GitCode token 前属于未验证项。
+适配器有基于官方响应结构的单元测试。其开放 PR 列表、PR 详情、文件/diff、评论列表路径已在一个公开 GitCode 仓库上做过线上验证。GitCode 的线上写行为（评论创建/更新权限、`position` 语义）在拿到 GitCode token 前属于未验证项；GitHub 自动检视与评论发布已在 [PR #1](https://github.com/LeeonDaa/dsh-pr-northstar/pull/1) 端到端验证。
 
 ## 安装时行为与限制
 

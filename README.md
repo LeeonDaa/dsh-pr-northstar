@@ -25,6 +25,10 @@ The second question is the difference. Existing bots have code graphs and lint i
 - **GitHub and GitCode.** One provider interface, two adapters with their real API differences (GitCode's GitLab-flavored v5 API, header pagination, approve-only reviews, namespace encoding).
 - **Repository policy file.** `.github/pr-northstar.json` lets maintainers tighten review policy and opt paths or labels out; it is fetched from the default branch, so a PR cannot rewrite the policy that judges it.
 
+## Live demo
+
+[PR #1](https://github.com/LeeonDaa/dsh-pr-northstar/pull/1) is an intentionally flawed demonstration pull request. PR Northstar reviewed it automatically, posted one comment, and updated that same comment after a follow-up commit fixed one of the findings. The comment there is real output from this release, not a mock-up.
+
 ## Install
 
 PR Northstar is a DSH bundle. From a local checkout:
@@ -120,6 +124,12 @@ Maintainers can add `.github/pr-northstar.json` on the default branch:
 
 The file can only tighten settings: it may lower finding counts, raise the confidence or severity floor, disable a feature, add ignored paths, and add skip labels. It cannot add credentials, enable auto-review, turn off dry-run, or bypass the plugin configuration. Invalid policy fails the review loudly instead of silently falling back.
 
+## Design lineage
+
+PR Northstar borrows the useful parts of existing review systems: Qodo PR-Agent's budgeted persistent review, CodeRabbit's incremental and category-aware output, Graphite's problem/impact/fix structure, and reviewdog's insistence on only reviewing changed lines. It adds the repository-direction plane those tools leave out, and makes every claim about that plane cite its source.
+
+See [docs/PRIOR_ART.md](docs/PRIOR_ART.md) for the comparison, including what was deliberately not copied and the prompt-injection lessons behind the trust model.
+
 ## How a review is built
 
 ```text
@@ -185,7 +195,7 @@ The code pass sees the diff, repository context, and prior review. The direction
 | `review.maxFiles` / `review.maxFilePatchChars` / `review.maxDiffChars` | `30` / `14000` / `120000` | Diff budget. |
 | `review.maxDossierChars` | `60000` | Repository-context budget. |
 | `review.timeoutSeconds` | `240` | Per model call. |
-| `review.quietWhenClean` | `false` | Reserved for digest-style operation; the current release still updates the sticky comment. |
+| `review.quietWhenClean` | `false` | When true, a clean review does not create a new comment; an existing sticky comment is still updated. |
 | `autoReview.enabled` | `false` | Master switch for the watcher. |
 | `autoReview.intervalSeconds` | `300` | Minimum 30. |
 | `autoReview.reviewExistingOnStart` | `false` | If false, the first scan records a baseline without reviewing. |
@@ -213,7 +223,7 @@ GitCode is not a GitHub-compatible API. The adapter follows the v5 API:
 - Reviews are approve-only and there is no request-changes event; PR Northstar never approves and expresses concerns in the comment only.
 - The repository metadata endpoint requires a token even for public repositories.
 
-The adapter is covered by unit tests against the documented response shapes. The first release was exercised live on GitHub; live GitCode write behavior (comment create/update permissions and `position` semantics) is documented as unverified until a GitCode token is available.
+The adapter is covered by unit tests against the documented response shapes. Its open-PR list, PR detail, file/diff, and comment-list paths were exercised live against a public GitCode repository. Live GitCode write behavior (comment create/update permissions and `position` semantics) is unverified until a GitCode token is available; GitHub automatic review and comment publication are verified end to end in [PR #1](https://github.com/LeeonDaa/dsh-pr-northstar/pull/1).
 
 ## Install-time behavior and limits
 

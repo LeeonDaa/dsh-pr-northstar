@@ -269,10 +269,12 @@ export class Northstar {
         },
         signal,
       )
+      const files = await provider.listFiles(ref, signal)
+      const reviewPull = withFileStats(pull, files)
       const outcome = await this.#engine.review({
         repositoryConfig: effective,
-        pull,
-        files: await provider.listFiles(ref, signal),
+        pull: reviewPull,
+        files,
         dossier,
         ...(prior === undefined ? {} : { prior }),
         signal,
@@ -296,8 +298,8 @@ export class Northstar {
         ...(posted === undefined ? {} : { posted }),
       }
       if (this.#state !== undefined && (options.post || options.trigger !== 'manual')) {
-        this.#state.recordReview(baseRepository.id, pull.number, {
-          headSha: pull.headSha,
+        this.#state.recordReview(baseRepository.id, reviewPull.number, {
+          headSha: reviewPull.headSha,
           verdict: completed.verdict,
           summary: completed.summary,
           findings: completed.findings.map((finding) => ({ fingerprint: finding.fingerprint, claim: finding.claim })),
@@ -614,6 +616,16 @@ export class Northstar {
       controller.abort()
       await loop
     }
+  }
+}
+
+function withFileStats(pull: PullRequest, files: readonly { readonly additions: number; readonly deletions: number }[]): PullRequest {
+  if (pull.changedFiles > 0 || files.length === 0) return pull
+  return {
+    ...pull,
+    changedFiles: files.length,
+    additions: files.reduce((total, file) => total + file.additions, 0),
+    deletions: files.reduce((total, file) => total + file.deletions, 0),
   }
 }
 

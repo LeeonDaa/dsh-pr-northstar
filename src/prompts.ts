@@ -97,7 +97,10 @@ function scopeRule(features: FeatureSettings): string {
 }
 
 function wrapUntrusted(label: string, content: string): string {
-  return `<untrusted_content kind="${label}">\n${content}\n</untrusted_content>`
+  const safe = content
+    .replaceAll('</untrusted_content>', '&lt;/untrusted_content&gt;')
+    .replaceAll('<untrusted_content', '&lt;untrusted_content')
+  return `<untrusted_content kind="${label}">\n${safe}\n</untrusted_content>`
 }
 
 /**

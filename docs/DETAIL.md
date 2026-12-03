@@ -32,4 +32,4 @@ Use the `pr_northstar_review` tool with a configured repository and PR number. I
 - The direction pass returns `insufficient_context` when the repository has not written down a direction it can quote.
 - GitCode live write behavior was not exercised in the first release; see the repository README for details.
 
-Read the full [README](../README.md) for configuration and the [architecture document](ARCHITECTURE.md) for the trust model.
+See the live demo in [PR #1](https://github.com/LeeonDaa/dsh-pr-northstar/pull/1). Read the full [README](../README.md) for configuration and the [architecture document](ARCHITECTURE.md) for the trust model.

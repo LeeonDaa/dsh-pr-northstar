@@ -1,6 +1,6 @@
 # Example review
 
-This is an illustrative output shape, not a claim that these findings are correct for any real project.
+This is an illustrative output shape, not a claim that these findings are correct for any real project. A real review produced by this release, including its automatic sticky update after a follow-up commit, is visible in [PR #1](https://github.com/LeeonDaa/dsh-pr-northstar/pull/1).
 
 ```markdown
 <!-- pr-northstar:sticky -->

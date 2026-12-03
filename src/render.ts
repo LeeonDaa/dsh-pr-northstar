@@ -52,6 +52,8 @@ const COPY = {
     trigger: 'trigger',
     previous: 'Updated after new commits',
     dryRun: 'Dry run — this review was not published.',
+    evidenceNote: 'Evidence checks removed',
+    claims: 'claim(s)',
   },
   zh: {
     title: 'PR Northstar 检视',
@@ -80,6 +82,8 @@ const COPY = {
     trigger: '触发方式',
     previous: '已随新提交更新',
     dryRun: 'Dry run — 本次检视未发布。',
+    evidenceNote: '证据校验移除了',
+    claims: '条主张',
   },
 } as const
 
@@ -202,6 +206,14 @@ export function renderReview(input: {
     lines.push('')
   }
 
+  if (input.suppressed.length > 0) {
+    const total = input.suppressed.reduce((sum, entry) => sum + entry.count, 0)
+    lines.push('')
+    lines.push(
+      `<sub>${copy.evidenceNote} ${total} ${copy.claims}: ${input.suppressed.map((entry) => `${entry.reason} (${entry.count})`).join(', ')}.</sub>`,
+    )
+  }
+  lines.push('')
   lines.push('---')
   lines.push(
     `<sub>PR Northstar v${PLUGIN_VERSION} · ${copy.footer} · model \`${input.model}\` · ${copy.trigger}: ${input.trigger} · [${copy.how}](${REVIEW_URL})</sub>`,
